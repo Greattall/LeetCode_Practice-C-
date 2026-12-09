@@ -1,0 +1,213 @@
+//Version1 mathematical approach
+bool isPalindrome(int x) {
+    
+    //declare a inverse Int 
+    //using mathmatical method to calculate Inverse Int
+    long InverseValue = 0;
+    int temp_x = x;
+
+    
+    if (x < 0 )
+        return false;
+    //ex: 123
+    //get ones digits  => x%10   => 3
+    //get tens digits => (x/10) %10 => 2
+    //InverseValue = 3 x 10^2 + 2 x 10^1 + 1 x 10^0
+
+    while(temp_x > 0)
+    {
+        InverseValue = (InverseValue * 10) + (temp_x %10);
+        temp_x /= 10;
+    }
+
+    if (InverseValue == x )
+        return true;
+    else
+        return false;
+ 
+
+}
+
+
+
+//Version2 practice : two way link list
+#if 0
+typedef struct listnode
+{
+    int value;
+    struct listnode *next;
+    struct listnode *previous;
+}ListNode;
+
+static ListNode *CreateNewNode(int value);
+static void add2List(ListNode *node, int value);
+static void printList(ListNode *node);
+static void printList_INV(ListNode *node);
+static ListNode* inverList(ListNode *node);
+bool isPalindrome(int x) {
+    
+    int NumCount = 0;
+    ListNode *List = NULL;
+    ListNode *Head;
+    ListNode *InverstList = NULL;
+
+    //List->next = NULL;
+    //List->previous = NULL;
+    Head = List;
+    
+
+    //x < 0 => return false , valid value : 0~2^31 - 1
+    if (x < 0)
+        return false;
+    //get the total nums. Extract the last digit, and put into list
+      //ex:563
+      //if (num>0)
+      //total num ++ 
+      //num = num/10;
+
+    //head node
+    if(x>=0)
+    {
+        List = CreateNewNode((x%10));
+        NumCount ++;
+        x = x / 10;
+    }
+
+    while(x > 0)
+    {
+        //printf("test\n");
+        //extract the last digit and put into List : num % 10 
+        add2List(List,(x%10));
+        
+
+        NumCount ++;
+        x = x / 10;
+    }
+    //printf("NumCount= %d \n", NumCount);
+    //nums is even => return false  = >  no, ex : 22
+
+    /* debug only
+    printList(List);
+    printList_INV(List);
+    */
+
+    InverstList = inverList(List);
+    //printList(InverstList);
+
+    while(!(List == NULL) || !(InverstList == NULL) )
+    {
+        if(List->value != InverstList->value)
+        {
+            return false;
+        }
+        List = List->next;
+        InverstList = InverstList->next;
+            
+    }
+
+    return true;
+
+
+}
+
+ListNode *CreateNewNode(int value)
+{
+    ListNode *_newNode = malloc(sizeof(ListNode));
+    _newNode->value = value;
+    _newNode->next = NULL;
+    _newNode->previous = NULL;
+    return _newNode;
+}
+
+void add2List(ListNode *node, int value)
+{
+    
+    //create a new node
+    ListNode *newNode = CreateNewNode(value);
+    
+    //first node
+    if (node == NULL)
+    {
+        node = newNode;
+    }
+    else
+    {
+        //find the last node
+        while(!(node->next == NULL))
+        {
+            node = node->next;
+        }
+        node->next = newNode;
+        newNode->previous = node;
+    }
+    
+}
+
+void printList(ListNode *node)
+{
+    printf("print start \n");
+    if (node == NULL)
+    {   
+        printf("input node is NULL in printList\n");
+        return;
+    }
+    while(!(node == NULL))
+    {
+        printf("node->value = %d \n", node->value);
+        node = node->next;
+    }
+    printf("print finished\n");
+}
+
+void printList_INV(ListNode *node)
+{
+    printf("print start \n");
+    if (node == NULL)
+    {   
+        printf("input node is NULL in printList_INV\n");
+        return;
+    }
+    //scrolling to the last node
+    while(!(node->next == NULL))
+    {
+        //printf("node->value = %d \n", node->value);
+        node = node->next;
+    }
+
+    while(!(node == NULL))
+    {
+        printf("node->value = %d \n", node->value);
+        node = node->previous;
+    }
+    printf("print finished\n");
+}
+
+ListNode* inverList(ListNode *node)
+{
+    //input : linklist node,  ex : 1->3->5
+    //output : inver verion of linklist node 5->3->1
+    ListNode *InverseList = NULL;
+    //InverseList->previous = NULL;
+    //InverseList->next = NULL;
+    
+    //scolling node to the last node
+    while(!(node->next == NULL))
+    {
+        node = node->next;
+    }
+
+    //first node
+    InverseList = CreateNewNode(node->value);
+    node = node->previous;
+
+    //from last to head
+    while(!(node == NULL))
+    {
+        add2List(InverseList, node->value);
+        node = node->previous;
+    }
+    
+    return InverseList;
+
+}
+#endif
